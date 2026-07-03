@@ -15,7 +15,10 @@ class RestaurantOwnerRegistration extends StatefulWidget {
 
 class _RestaurantOwnerRegistrationState
     extends State<RestaurantOwnerRegistration> {
-  final _formKey = GlobalKey<FormState>();
+  final List<GlobalKey<FormState>> _formKeys = List.generate(
+    3,
+    (_) => GlobalKey<FormState>(),
+  );
   int _currentStep = 0;
   bool _isLoading = false;
   final AppCatalogService _catalogService = AppCatalogService();
@@ -27,6 +30,8 @@ class _RestaurantOwnerRegistrationState
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
+  final TextEditingController _neighborhoodController = TextEditingController();
+  final TextEditingController _otherCityController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
@@ -52,6 +57,8 @@ class _RestaurantOwnerRegistrationState
     _phoneController.dispose();
     _emailController.dispose();
     _addressController.dispose();
+    _neighborhoodController.dispose();
+    _otherCityController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -72,40 +79,46 @@ class _RestaurantOwnerRegistrationState
             children: [
               _buildProgressIndicator(),
               Expanded(
-                child: Form(
-                  key: _formKey,
-                  child: Stepper(
-                    currentStep: _currentStep,
-                    onStepContinue: _onStepContinue,
-                    onStepCancel: _onStepCancel,
-                    controlsBuilder: _buildStepperControls,
-                    steps: [
-                      Step(
-                        title: const Text('Informations du restaurant'),
-                        content: _buildRestaurantInfoStep(),
-                        isActive: _currentStep >= 0,
-                        state: _currentStep > 0
-                            ? StepState.complete
-                            : StepState.indexed,
+                child: Stepper(
+                  currentStep: _currentStep,
+                  onStepContinue: _onStepContinue,
+                  onStepCancel: _onStepCancel,
+                  controlsBuilder: _buildStepperControls,
+                  steps: [
+                    Step(
+                      title: const Text('Informations du restaurant'),
+                      content: Form(
+                        key: _formKeys[0],
+                        child: _buildRestaurantInfoStep(),
                       ),
-                      Step(
-                        title: const Text('Informations du propriétaire'),
-                        content: _buildOwnerInfoStep(),
-                        isActive: _currentStep >= 1,
-                        state: _currentStep > 1
-                            ? StepState.complete
-                            : StepState.indexed,
+                      isActive: _currentStep >= 0,
+                      state: _currentStep > 0
+                          ? StepState.complete
+                          : StepState.indexed,
+                    ),
+                    Step(
+                      title: const Text('Informations du propriétaire'),
+                      content: Form(
+                        key: _formKeys[1],
+                        child: _buildOwnerInfoStep(),
                       ),
-                      Step(
-                        title: const Text('Sécurité et confirmation'),
-                        content: _buildSecurityStep(),
-                        isActive: _currentStep >= 2,
-                        state: _currentStep > 2
-                            ? StepState.complete
-                            : StepState.indexed,
+                      isActive: _currentStep >= 1,
+                      state: _currentStep > 1
+                          ? StepState.complete
+                          : StepState.indexed,
+                    ),
+                    Step(
+                      title: const Text('Sécurité et confirmation'),
+                      content: Form(
+                        key: _formKeys[2],
+                        child: _buildSecurityStep(),
                       ),
-                    ],
-                  ),
+                      isActive: _currentStep >= 2,
+                      state: _currentStep > 2
+                          ? StepState.complete
+                          : StepState.indexed,
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -114,7 +127,7 @@ class _RestaurantOwnerRegistrationState
             Container(
               color: Colors.black26,
               child: const Center(
-                  child: CircularProgressIndicator(color: Color(0xFFCD7F32))),
+                  child: CircularProgressIndicator(color: Color(0xFFED7F10))),
             ),
         ],
       ),
@@ -173,8 +186,24 @@ class _RestaurantOwnerRegistrationState
         _buildDropdown(
           'Ville',
           _selectedCity,
-          _catalogService.restaurantCities(),
+          _catalogService.burkinaCitiesStream(),
           (value) => setState(() => _selectedCity = value!),
+        ),
+        if (_selectedCity == 'Autre (saisir)') ...[
+          const SizedBox(height: 16),
+          _buildTextField(
+            'Ville à saisir',
+            _otherCityController,
+            Icons.edit_location,
+            'Ex: Ouahigouya',
+          ),
+        ],
+        const SizedBox(height: 16),
+        _buildTextField(
+          'Quartier',
+          _neighborhoodController,
+          Icons.location_city,
+          'Ex: Pissy, Koulouba, Tampouy',
         ),
         const SizedBox(height: 16),
         _buildTextField(
@@ -250,7 +279,8 @@ class _RestaurantOwnerRegistrationState
             padding: EdgeInsets.symmetric(vertical: 10),
             child: Text(
               "Votre compte est déjà créé. Veuillez finaliser les détails de votre restaurant.",
-              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
+              style:
+                  TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
             ),
           ),
         const SizedBox(height: 24),
@@ -269,7 +299,7 @@ class _RestaurantOwnerRegistrationState
                     value: _acceptsTerms,
                     onChanged: (value) =>
                         setState(() => _acceptsTerms = value!),
-                    activeColor: const Color(0xFFCD7F32),
+                    activeColor: const Color(0xFFED7F10),
                   ),
                   const Expanded(
                     child: Text(
@@ -318,7 +348,7 @@ class _RestaurantOwnerRegistrationState
           enabled: enabled,
           decoration: InputDecoration(
             hintText: hint,
-            prefixIcon: Icon(icon, color: const Color(0xFFCD7F32)),
+            prefixIcon: Icon(icon, color: const Color(0xFFED7F10)),
             filled: true,
             fillColor: enabled ? Colors.white : Colors.grey.shade200,
             border: OutlineInputBorder(
@@ -331,7 +361,7 @@ class _RestaurantOwnerRegistrationState
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFCD7F32), width: 2),
+              borderSide: const BorderSide(color: Color(0xFFED7F10), width: 2),
             ),
           ),
           validator: (value) {
@@ -439,8 +469,8 @@ class _RestaurantOwnerRegistrationState
               child: OutlinedButton(
                 onPressed: details.onStepCancel,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFFCD7F32),
-                  side: const BorderSide(color: Color(0xFFCD7F32)),
+                  foregroundColor: const Color(0xFFED7F10),
+                  side: const BorderSide(color: Color(0xFFED7F10)),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
@@ -454,7 +484,7 @@ class _RestaurantOwnerRegistrationState
             child: ElevatedButton(
               onPressed: details.onStepContinue,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFCD7F32),
+                backgroundColor: const Color(0xFFED7F10),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -469,7 +499,7 @@ class _RestaurantOwnerRegistrationState
   }
 
   void _onStepContinue() {
-    if (_formKey.currentState!.validate()) {
+    if (_formKeys[_currentStep].currentState!.validate()) {
       if (_currentStep < 2) {
         setState(() => _currentStep++);
       } else {
@@ -521,10 +551,16 @@ class _RestaurantOwnerRegistrationState
       }, SetOptions(merge: true));
 
       // Étape 3 : Créer le document 'profiles' (infos spécifiques restaurant)
-      await FirebaseFirestore.instance.collection('profiles').doc(user.uid).set({
+      await FirebaseFirestore.instance
+          .collection('profiles')
+          .doc(user.uid)
+          .set({
         'business_name': _restaurantNameController.text.trim(),
         'location': _addressController.text.trim(),
-        'city': _selectedCity,
+        'neighborhood': _neighborhoodController.text.trim(),
+        'city': _selectedCity == 'Autre (saisir)'
+            ? _otherCityController.text.trim()
+            : _selectedCity,
         'specialty': _selectedSpecialty,
         'updatedAt': FieldValue.serverTimestamp(),
       });
@@ -566,7 +602,7 @@ class _RestaurantOwnerRegistrationState
                 );
               },
               style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFCD7F32)),
+                  backgroundColor: const Color(0xFFED7F10)),
               child: const Text('Accéder au tableau de bord'),
             ),
           ],

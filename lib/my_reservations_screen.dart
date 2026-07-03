@@ -122,7 +122,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-          color: AppColors.brandDanger,
+          color: const Color.fromARGB(255, 236, 157, 10),
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
@@ -218,7 +218,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
   Widget _metaRow(IconData icon, String value) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: AppColors.brandPrimaryDark),
+        Icon(icon, size: 16, color: const Color.fromARGB(255, 245, 151, 9)),
         const SizedBox(width: AppSpacing.sm),
         Expanded(child: Text(value, style: AppTextStyles.bodySmall)),
       ],
@@ -234,8 +234,8 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
       SnackBar(
         content: Text(result['message'].toString()),
         backgroundColor: result['success'] == true
-            ? AppColors.brandGold
-            : AppColors.brandDanger,
+            ? const Color.fromARGB(255, 226, 146, 7)
+            : const Color.fromARGB(255, 235, 155, 35),
       ),
     );
     return result['success'] == true;

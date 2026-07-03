@@ -70,7 +70,7 @@ class _AddDishScreenState extends State<AddDishScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFCD7F32),
+        backgroundColor: const Color(0xFFED7F10),
         elevation: 0,
         title: Text(
           isEditing ? 'Modifier le plat' : 'Ajouter un plat',
@@ -81,7 +81,7 @@ class _AddDishScreenState extends State<AddDishScreen> {
       ),
       body: _isSaving
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFCD7F32)))
+              child: CircularProgressIndicator(color: Color(0xFFED7F10)))
           : SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.all(20),
@@ -222,7 +222,7 @@ class _AddDishScreenState extends State<AddDishScreen> {
           keyboardType: keyboardType,
           decoration: InputDecoration(
             hintText: hint,
-            prefixIcon: Icon(icon, color: const Color(0xFFCD7F32)),
+            prefixIcon: Icon(icon, color: const Color(0xFFED7F10)),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
@@ -234,7 +234,7 @@ class _AddDishScreenState extends State<AddDishScreen> {
             focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide:
-                    const BorderSide(color: Color(0xFFCD7F32), width: 2)),
+                    const BorderSide(color: Color(0xFFED7F10), width: 2)),
           ),
           validator: (value) =>
               (value == null || value.isEmpty) ? 'Ce champ est requis' : null,
@@ -263,7 +263,7 @@ class _AddDishScreenState extends State<AddDishScreen> {
             child: DropdownButton<String>(
               value: _selectedCategory,
               isExpanded: true,
-              icon: const Icon(Icons.arrow_drop_down, color: Color(0xFFCD7F32)),
+              icon: const Icon(Icons.arrow_drop_down, color: Color(0xFFED7F10)),
               items: categories
                   .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                   .toList(),
@@ -321,7 +321,7 @@ class _AddDishScreenState extends State<AddDishScreen> {
       child: ElevatedButton(
         onPressed: _isSaving ? null : _saveDish,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFCD7F32),
+          backgroundColor: const Color(0xFFED7F10),
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape:

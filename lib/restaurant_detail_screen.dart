@@ -368,8 +368,8 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: _QuickActionButton(
-              icon: Icons.calendar_month_rounded,
-              label: 'Reserver',
+              icon: Icons.restaurant_menu_rounded,
+              label: 'Réserver',
               onTap: _makeReservation,
             ),
           ),
@@ -644,8 +644,8 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: DumuniPrimaryButton(
-                  label: 'Reserver',
-                  icon: Icons.calendar_month_rounded,
+                  label: 'Réserver',
+                  icon: Icons.restaurant_menu_rounded,
                   onPressed: _makeReservation,
                 ),
               ),
@@ -678,8 +678,8 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: DumuniPrimaryButton(
-                label: 'Reserver une table',
-                icon: Icons.event_seat_rounded,
+                label: 'Réserver un plat',
+                icon: Icons.restaurant_menu_rounded,
                 onPressed: _makeReservation,
               ),
             ),

@@ -11,6 +11,7 @@ import 'premium_widgets.dart';
 import 'profile_screen.dart';
 import 'qr_code_screen.dart';
 import 'reservation_service.dart';
+import 'restaurant_owner_registration.dart';
 
 class RestaurantOwnerDashboard extends StatefulWidget {
   const RestaurantOwnerDashboard({super.key});
@@ -22,6 +23,7 @@ class RestaurantOwnerDashboard extends StatefulWidget {
 
 class _RestaurantOwnerDashboardState extends State<RestaurantOwnerDashboard> {
   bool _isLoading = true;
+  bool _needsRestaurantRegistration = false;
   final ReservationService _reservationService = ReservationService();
 
   Map<String, dynamic> restaurantInfo = {
@@ -51,13 +53,26 @@ class _RestaurantOwnerDashboardState extends State<RestaurantOwnerDashboard> {
 
   Future<void> _loadRestaurantData() async {
     try {
+      _needsRestaurantRegistration = false;
+      restaurantInfo = {
+        'name': 'Chargement...',
+        'owner': '',
+        'phone': '',
+        'email': '',
+        'address': '',
+        'image': '',
+        'restaurant_id': '',
+      };
+
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         return;
       }
 
-      final userDoc =
-          await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
       if (userDoc.exists) {
         final data = userDoc.data()!;
         restaurantInfo['owner'] = data['name'] ?? '';
@@ -71,10 +86,22 @@ class _RestaurantOwnerDashboardState extends State<RestaurantOwnerDashboard> {
           .get();
       if (profileDoc.exists) {
         final pData = profileDoc.data()!;
-        restaurantInfo['name'] = pData['business_name'] ?? 'Mon Restaurant';
-        restaurantInfo['address'] = pData['location'] ?? '';
-        restaurantInfo['restaurant_id'] = user.uid;
-        restaurantInfo['image'] = pData['image'] ?? '';
+        final businessName = (pData['business_name'] ?? '').toString().trim();
+        final hasValidBusinessName =
+            businessName.isNotEmpty && businessName.toLowerCase() != 'resto';
+
+        if (!hasValidBusinessName) {
+          await _deletePlaceholderRestaurantData(user.uid);
+          _needsRestaurantRegistration = true;
+          restaurantInfo['restaurant_id'] = '';
+        } else {
+          restaurantInfo['name'] = businessName;
+          restaurantInfo['address'] = pData['location'] ?? '';
+          restaurantInfo['restaurant_id'] = user.uid;
+          restaurantInfo['image'] = pData['image'] ?? '';
+        }
+      } else {
+        _needsRestaurantRegistration = true;
       }
 
       final dishesSnapshot = await FirebaseFirestore.instance
@@ -99,7 +126,8 @@ class _RestaurantOwnerDashboardState extends State<RestaurantOwnerDashboard> {
       stats['activeDishes'] =
           dishesList.where((dish) => dish['available'] == true).length;
 
-      final reservationStats = await _reservationService.getReservationStats(user.uid);
+      final reservationStats =
+          await _reservationService.getReservationStats(user.uid);
       if (reservationStats['success'] == true) {
         stats['totalOrders'] = reservationStats['total'] ?? 0;
         stats['revenue'] = reservationStats['confirmed'] ?? 0;
@@ -113,12 +141,103 @@ class _RestaurantOwnerDashboardState extends State<RestaurantOwnerDashboard> {
     }
   }
 
+  Future<void> _deletePlaceholderRestaurantData(String userId) async {
+    final firestore = FirebaseFirestore.instance;
+
+    final dishesSnapshot = await firestore
+        .collection('dishes')
+        .where('restaurantId', isEqualTo: userId)
+        .get();
+    for (final doc in dishesSnapshot.docs) {
+      await doc.reference.delete();
+    }
+
+    await firestore.collection('profiles').doc(userId).delete();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
         body: Center(
           child: CircularProgressIndicator(color: AppColors.brandPrimary),
+        ),
+      );
+    }
+
+    if (_needsRestaurantRegistration) {
+      return DumuniScaffold(
+        title: 'Compléter mon restaurant',
+        actions: [
+          IconButton(
+            tooltip: 'Accueil',
+            icon: const Icon(Icons.home_rounded),
+            onPressed: () => Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const AppShell()),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Deconnexion',
+            icon: const Icon(Icons.logout_rounded),
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              await FirebaseAuth.instance.signOut();
+              if (!mounted) return;
+              navigator.pushReplacement(
+                MaterialPageRoute(builder: (_) => const AppShell()),
+              );
+            },
+          ),
+        ],
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.storefront_rounded,
+                    size: 96, color: AppColors.brandPrimary),
+                const SizedBox(height: 24),
+                const Text(
+                  'Il semble que votre restaurant ne soit pas encore complété.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Veuillez ajouter les informations de votre restaurant pour accéder à votre espace restaurateur.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.brandMuted,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const RestaurantOwnerRegistration(),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.brandPrimary,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: 28,
+                    ),
+                  ),
+                  child: const Text('Ajouter mon restaurant'),
+                ),
+              ],
+            ),
+          ),
         ),
       );
     }
@@ -361,7 +480,8 @@ class _RestaurantOwnerDashboardState extends State<RestaurantOwnerDashboard> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => DailyMenuManagerScreen(
-                        restaurantId: restaurantInfo['restaurant_id'].toString(),
+                        restaurantId:
+                            restaurantInfo['restaurant_id'].toString(),
                         restaurantName: restaurantInfo['name'].toString(),
                       ),
                     ),
@@ -369,20 +489,13 @@ class _RestaurantOwnerDashboardState extends State<RestaurantOwnerDashboard> {
                 },
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: _quickAction(
-                icon: Icons.settings_rounded,
-                label: 'Reglages',
-                subtitle: 'Profil et infos',
-                accent: AppColors.brandPrimaryDark,
-                onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ProfileScreen()),
-                  );
-                  _loadRestaurantData();
-                },
+                icon: Icons.delete_outline_rounded,
+                label: 'Supprimer',
+                subtitle: 'Restaurant',
+                accent: Colors.red,
+                onTap: _deleteRestaurant,
               ),
             ),
           ],
@@ -424,10 +537,96 @@ class _RestaurantOwnerDashboardState extends State<RestaurantOwnerDashboard> {
   void _showDataLoadingError() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Veuillez patienter, les donnees du restaurant arrivent.'),
+        content:
+            Text('Veuillez patienter, les donnees du restaurant arrivent.'),
         backgroundColor: AppColors.brandGold,
       ),
     );
+  }
+
+  Future<void> _deleteRestaurant() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('Supprimer le restaurant'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Êtes-vous sûr de vouloir supprimer "${restaurantInfo['name']}" ?',
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Cette action supprimera également tous vos plats et ne peut pas être annulée.',
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+            ),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      setState(() => _isLoading = true);
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+
+      // Supprimer tous les plats du restaurant
+      final dishesSnapshot = await FirebaseFirestore.instance
+          .collection('dishes')
+          .where('restaurantId', isEqualTo: user.uid)
+          .get();
+      for (final doc in dishesSnapshot.docs) {
+        await doc.reference.delete();
+      }
+
+      // Supprimer le document de profil du restaurant
+      await FirebaseFirestore.instance
+          .collection('profiles')
+          .doc(user.uid)
+          .delete();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Restaurant supprimé avec succès'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      // Rediriger vers le dashboard
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const RestaurantOwnerDashboard()),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erreur lors de la suppression: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   Widget _buildDishesSection() {

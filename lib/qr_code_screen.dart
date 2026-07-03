@@ -19,7 +19,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFCD7F32),
+        backgroundColor: const Color(0xFFED7F10),
         elevation: 0,
         title: const Text(
           'QR Code Menu',
@@ -57,7 +57,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFCD7F32), Color(0xFFB8860B)],
+          colors: [Color(0xFFED7F10), Color(0xFFC6690D)],
         ),
         borderRadius: BorderRadius.circular(12),
       ),
@@ -132,10 +132,10 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFCD7F32) : Colors.white,
+          color: isSelected ? const Color(0xFFED7F10) : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFFCD7F32) : Colors.grey.shade300,
+            color: isSelected ? const Color(0xFFED7F10) : Colors.grey.shade300,
             width: 2,
           ),
         ),
@@ -143,7 +143,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
           children: [
             Icon(
               icon,
-              color: isSelected ? Colors.white : const Color(0xFFCD7F32),
+              color: isSelected ? Colors.white : const Color(0xFFED7F10),
               size: 32,
             ),
             const SizedBox(height: 8),
@@ -199,7 +199,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.qr_code_2,
-                            size: 100, color: Color(0xFFCD7F32)),
+                            size: 100, color: Color(0xFFED7F10)),
                         SizedBox(height: 8),
                         Text('QR Code Menu',
                             style: TextStyle(
@@ -213,7 +213,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCD7F32).withOpacity(0.1),
+                    color: const Color(0xFFED7F10).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -221,7 +221,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
                     style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFCD7F32)),
+                        color: Color(0xFFED7F10)),
                   ),
                 ),
               ],
@@ -255,7 +255,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
         icon: const Icon(Icons.preview),
         label: const Text('Prévisualiser le QR Code'),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFCD7F32),
+          backgroundColor: const Color(0xFFED7F10),
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape:
@@ -311,7 +311,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
             width: 24,
             height: 24,
             decoration: const BoxDecoration(
-              color: Color(0xFFCD7F32),
+              color: Color(0xFFED7F10),
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -346,7 +346,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
             icon: const Icon(Icons.download),
             label: const Text('Télécharger le QR Code'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFCD7F32),
+              backgroundColor: const Color(0xFFED7F10),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
@@ -362,8 +362,8 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
             icon: const Icon(Icons.share),
             label: const Text('Partager le QR Code'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFFCD7F32),
-              side: const BorderSide(color: Color(0xFFCD7F32)),
+              foregroundColor: const Color(0xFFED7F10),
+              side: const BorderSide(color: Color(0xFFED7F10)),
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
@@ -438,7 +438,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
       builder: (context) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.print, color: Color(0xFFCD7F32)),
+            Icon(Icons.print, color: Color(0xFFED7F10)),
             SizedBox(width: 12),
             Text('Imprimer le QR Code'),
           ],
@@ -474,7 +474,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
             icon: const Icon(Icons.print),
             label: const Text('Imprimer'),
             style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFCD7F32)),
+                backgroundColor: const Color(0xFFED7F10)),
           ),
         ],
       ),

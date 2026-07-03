@@ -289,7 +289,7 @@ class _LearningScreenState extends State<LearningScreen> {
                               }
                             },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFCD7F32),
+                        backgroundColor: const Color(0xFFED7F10),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -429,7 +429,7 @@ class _LearningScreenState extends State<LearningScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
-              child: CircularProgressIndicator(color: Color(0xFFCD7F32)));
+              child: CircularProgressIndicator(color: Color(0xFFED7F10)));
         }
 
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
@@ -609,7 +609,7 @@ class _LearningScreenState extends State<LearningScreen> {
                     children: [
                       CircleAvatar(
                         radius: 12,
-                        backgroundColor: const Color(0xFFCD7F32),
+                        backgroundColor: const Color(0xFFED7F10),
                         child: Text(
                           (tutorial['instructor'] ?? 'C')[0].toUpperCase(),
                           style: const TextStyle(
@@ -634,7 +634,7 @@ class _LearningScreenState extends State<LearningScreen> {
                       _buildInfoChip(
                           Icons.access_time,
                           tutorial['duration'] ?? 'N/A',
-                          const Color(0xFFCD7F32)),
+                          const Color(0xFFED7F10)),
                       const SizedBox(width: 12),
                       _buildInfoChip(Icons.play_lesson,
                           '${tutorial['lessons'] ?? 0} leçons', Colors.blue),
@@ -662,7 +662,7 @@ class _LearningScreenState extends State<LearningScreen> {
                       ),
                       const Spacer(),
                       const Icon(Icons.arrow_forward_ios,
-                          size: 16, color: Color(0xFFCD7F32)),
+                          size: 16, color: Color(0xFFED7F10)),
                     ],
                   ),
                 ],
@@ -706,7 +706,7 @@ class _LearningScreenState extends State<LearningScreen> {
       case 'Vidéos':
         return const Color(0xFF9C27B0);
       default:
-        return const Color(0xFFCD7F32);
+        return const Color(0xFFED7F10);
     }
   }
 

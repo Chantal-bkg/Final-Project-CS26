@@ -20,6 +20,7 @@ import 'recipe_detail_screen.dart';
 import 'recipes_screen.dart';
 import 'restaurant_detail_screen.dart';
 import 'restaurant_owner_dashboard.dart';
+import 'restaurant_owner_registration.dart';
 import 'restaurants_screen.dart';
 import 'trainer_dashboard.dart';
 
@@ -155,24 +156,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     const SizedBox(height: 18),
                     _buildStaggeredSection(1, _buildExperienceStrip()),
                     const SizedBox(height: 24),
-                    _buildStaggeredSection(
-                      2,
-                      _buildSectionHeader(
-                        title: 'Restaurants inspires',
-                        subtitle:
-                            'Des adresses locales a parcourir en 1 minute.',
-                        actionLabel: 'Tout voir',
-                        onAction: () async {
-                          await _hapticTap();
-                          _openPremium(const RestaurantsScreen());
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildStaggeredSection(3, _buildRestaurantsCarousel()),
                     const SizedBox(height: 24),
                     _buildStaggeredSection(
-                      4,
+                      2,
                       _buildSectionHeader(
                         title: 'Menu du jour',
                         subtitle:
@@ -185,10 +171,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _buildStaggeredSection(5, _buildTodayMenus()),
+                    _buildStaggeredSection(3, _buildTodayMenus()),
                     const SizedBox(height: 24),
                     _buildStaggeredSection(
-                      6,
+                      4,
                       _buildSectionHeader(
                         title: 'Recettes populaires',
                         subtitle:
@@ -196,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _buildStaggeredSection(7, _buildPopularRecipesGrid()),
+                    _buildStaggeredSection(5, _buildPopularRecipesGrid()),
                   ],
                 ),
               ),
@@ -1083,14 +1069,36 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   _drawerItem(
                     icon: Icons.storefront_rounded,
                     label: 'Espace restaurateur',
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const RestaurantOwnerDashboard(),
-                        ),
-                      );
+                      final user = FirebaseAuth.instance.currentUser;
+                      if (user == null) return;
+                      final profileDoc = await FirebaseFirestore.instance
+                          .collection('profiles')
+                          .doc(user.uid)
+                          .get();
+                      final needsRegistration = profileDoc.exists
+                          ? (profileDoc.data()?['business_name'] ?? '')
+                              .toString()
+                              .trim()
+                              .isEmpty
+                          : true;
+                      if (needsRegistration) {
+                        if (!mounted) return;
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const RestaurantOwnerRegistration(),
+                          ),
+                        );
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const RestaurantOwnerDashboard(),
+                          ),
+                        );
+                      }
                     },
                   ),
                 _drawerItem(

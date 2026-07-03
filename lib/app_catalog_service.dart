@@ -6,6 +6,40 @@ class AppCatalogService {
 
   final FirebaseFirestore _firestore;
 
+  static const List<String> burkinaCities = [
+    'Bobo-Dioulasso',
+    'Ouagadougou',
+    'Koudougou',
+    'Ouahigouya',
+    'Banfora',
+    'Kaya',
+    'Fada N\'Gourma',
+    'Dori',
+    'Tenkodogo',
+    'Manga',
+    'Gaoua',
+    'Ziniar\u00e9',
+    'Dedougou',
+    'Diebougou',
+    'Kongoussi',
+    'Yako',
+    'Sebba',
+    'Bouafl\u00e9',
+    'Orodara',
+    'Toma',
+    'Nouna',
+    'Gorom-Gorom',
+    'L\u00e9o',
+    'Solhan',
+  ];
+
+  Stream<List<String>> burkinaCitiesStream() {
+    return Stream.value([
+      ...burkinaCities,
+      'Autre (saisir)',
+    ]);
+  }
+
   Stream<List<String>> restaurantCities() {
     return _firestore.collection('profiles').snapshots().map(
       (snapshot) {
@@ -71,8 +105,8 @@ class AppCatalogService {
 
   static List<String> reservationSlotsFor(DateTime date) {
     final normalized = DateTime(date.year, date.month, date.day);
-    final isWeekend =
-        normalized.weekday == DateTime.friday || normalized.weekday == DateTime.saturday;
+    final isWeekend = normalized.weekday == DateTime.friday ||
+        normalized.weekday == DateTime.saturday;
 
     final slots = <String>[];
     void addRange({

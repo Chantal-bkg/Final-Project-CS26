@@ -5,9 +5,9 @@ import 'package:flutter/services.dart';
 
 class AppColors {
   // Identité de marque
-  static const brandPrimary = Color(0xFFE65A1A);
-  static const brandPrimaryDark = Color(0xFFB84216);
-  static const brandPrimarySoft = Color(0xFFFFF0E6);
+  static const brandPrimary = Color(0xFFED7F10);
+  static const brandPrimaryDark = Color(0xFFC6690D);
+  static const brandPrimarySoft = Color(0xFFFFF3E6);
   static const brandGold = Color(0xFFD99A2B);
   
   // Sémantique

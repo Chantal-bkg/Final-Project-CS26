@@ -47,7 +47,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
     return SliverAppBar(
       expandedHeight: 250,
       pinned: true,
-      backgroundColor: const Color(0xFFCD7F32),
+      backgroundColor: const Color(0xFFED7F10),
       iconTheme: const IconThemeData(color: Colors.white),
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
@@ -86,7 +86,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
                     color: Colors.white.withOpacity(0.9),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.play_arrow, size: 48, color: Color(0xFFCD7F32)),
+                  child: const Icon(Icons.play_arrow, size: 48, color: Color(0xFFED7F10)),
                 ),
               ),
           ],
@@ -216,7 +216,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
         children: [
           CircleAvatar(
             radius: 30,
-            backgroundColor: const Color(0xFFCD7F32),
+            backgroundColor: const Color(0xFFED7F10),
             child: Text(
               instructorInitial,
               style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
@@ -247,10 +247,10 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFCD7F32).withOpacity(0.1),
+              color: const Color(0xFFED7F10).withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Icons.verified, color: Color(0xFFCD7F32), size: 24),
+            child: const Icon(Icons.verified, color: Color(0xFFED7F10), size: 24),
           ),
         ],
       ),
@@ -268,12 +268,12 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFCD7F32), Color(0xFFB8860B)],
+          colors: [Color(0xFFED7F10), Color(0xFFC6690D)],
         ),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFCD7F32).withOpacity(0.3),
+            color: const Color(0xFFED7F10).withOpacity(0.3),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -371,10 +371,10 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFCD7F32).withOpacity(0.1),
+              color: const Color(0xFFED7F10).withOpacity(0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(tip['icon'], color: const Color(0xFFCD7F32), size: 28),
+            child: Icon(tip['icon'], color: const Color(0xFFED7F10), size: 28),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -386,7 +386,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFCD7F32),
+                        color: const Color(0xFFED7F10),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -454,10 +454,10 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
         margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFFCD7F32).withOpacity(0.1) : Colors.white,
+          color: isActive ? const Color(0xFFED7F10).withOpacity(0.1) : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isActive ? const Color(0xFFCD7F32) : Colors.transparent,
+            color: isActive ? const Color(0xFFED7F10) : Colors.transparent,
             width: 2,
           ),
           boxShadow: [
@@ -478,7 +478,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
                 color: isCompleted
                     ? const Color(0xFF4CAF50)
                     : isActive
-                    ? const Color(0xFFCD7F32)
+                    ? const Color(0xFFED7F10)
                     : Colors.grey.shade200,
                 shape: BoxShape.circle,
               ),
@@ -505,7 +505,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: isActive ? const Color(0xFFCD7F32) : const Color(0xFF333333),
+                      color: isActive ? const Color(0xFFED7F10) : const Color(0xFF333333),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -541,7 +541,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
             if (_isEnrolled)
               Icon(
                 isActive ? Icons.play_circle : Icons.lock_outline,
-                color: isActive ? const Color(0xFFCD7F32) : Colors.grey.shade400,
+                color: isActive ? const Color(0xFFED7F10) : Colors.grey.shade400,
                 size: 24,
               ),
           ],
@@ -580,8 +580,8 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
               icon: const Icon(Icons.download),
               label: const Text('Télécharger'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFCD7F32),
-                side: const BorderSide(color: Color(0xFFCD7F32)),
+                foregroundColor: const Color(0xFFED7F10),
+                side: const BorderSide(color: Color(0xFFED7F10)),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -607,7 +607,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
               icon: const Icon(Icons.play_arrow),
               label: Text(_completedLessons == 0 ? 'Commencer' : 'Continuer'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFCD7F32),
+                backgroundColor: const Color(0xFFED7F10),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -631,7 +631,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
         icon: const Icon(Icons.school),
         label: const Text('S\'inscrire au cours - Gratuit'),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFCD7F32),
+          backgroundColor: const Color(0xFFED7F10),
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -650,12 +650,12 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFCD7F32).withOpacity(0.1),
+                color: const Color(0xFFED7F10).withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
               child: Text(
                 '${index + 1}',
-                style: const TextStyle(color: Color(0xFFCD7F32), fontWeight: FontWeight.bold),
+                style: const TextStyle(color: Color(0xFFED7F10), fontWeight: FontWeight.bold),
               ),
             ),
             const SizedBox(width: 12),
@@ -713,7 +713,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Icon(Icons.access_time, size: 16, color: Color(0xFFCD7F32)),
+                  const Icon(Icons.access_time, size: 16, color: Color(0xFFED7F10)),
                   const SizedBox(width: 4),
                   Text(
                     'Durée: ${step['duration']}',
@@ -746,7 +746,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFCD7F32),
+              backgroundColor: const Color(0xFFED7F10),
             ),
             child: const Text('Marquer comme complété'),
           ),
@@ -766,7 +766,7 @@ class _TutorialDetailScreenState extends State<TutorialDetailScreen> {
       case 'Vidéos':
         return const Color(0xFF9C27B0);
       default:
-        return const Color(0xFFCD7F32);
+        return const Color(0xFFED7F10);
     }
   }
 

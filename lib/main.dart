@@ -31,9 +31,9 @@ void main() async {
 // ==================== BRAND CONSTANTS ====================
 class DumuniBrand {
   // Couleurs identitaires — Nouvelle palette Orange
-  static const Color primary = AppColors.brandPrimary;
-  static const Color primaryDark = AppColors.brandPrimaryDark;
-  static const Color primaryLight = Color(0xFFF57C00);
+  static const Color primary = Color(0xFFED7F10);
+  static const Color primaryDark = Color(0xFFC6690D);
+  static const Color primaryLight = Color(0xFFFFA142);
   static const Color accent = AppColors.brandGold;
   static const Color accentDeep = Color(0xFFFFB74D);
   static const Color sandLight = AppColors.brandPrimarySoft;
@@ -47,17 +47,17 @@ class DumuniBrand {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      AppColors.brandPrimary,
-      AppColors.brandPrimaryDark,
-      AppColors.brandGold,
-      Color(0xFFFFB74D),
+      Color(0xFFED7F10),
+      Color(0xFFF39A26),
+      Color(0xFFED7F10),
+      Color(0xFFF59E1B),
       AppColors.brandPrimarySoft,
     ],
     stops: [0.0, 0.25, 0.5, 0.75, 1.0],
   );
 
   static const LinearGradient buttonGradient = LinearGradient(
-    colors: [AppColors.brandPrimary, AppColors.brandGold],
+    colors: [Color(0xFFED7F10), AppColors.brandGold],
   );
 
   static BoxDecoration cardDecoration = BoxDecoration(
@@ -566,9 +566,9 @@ class _GlowButtonState extends State<_GlowButton>
               borderRadius: BorderRadius.circular(20),
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFFFFB74D),
-                  Color(0xFFFF9800),
-                  Color(0xFFF57C00)
+                  Color(0xFFFFA142),
+                  Color(0xFFED7F10),
+                  Color(0xFFC6690D)
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -919,86 +919,51 @@ class _LoginScreenState extends State<LoginScreen>
     if (result['success']) {
       final userData = result['userData'] as Map<String, dynamic>;
       final userRole = userData['role'].toString();
-      _showSuccessDialog(
-        account: {
-          'name': userData['name'],
-          'role': userRole,
-          'restaurant': userData['restaurant'] ?? '',
-        },
-        userData: userData,
+      if (userRole == 'restaurant') {
+        final uid = FirebaseAuth.instance.currentUser?.uid;
+        final hasProfile = await _hasRestaurantProfile(uid);
+        if (hasProfile) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AppShell(userData: userData),
+            ),
+          );
+          return;
+        }
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const RestaurantOwnerRegistration(),
+          ),
+        );
+        return;
+      }
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => AppShell(userData: userData),
+        ),
       );
     } else {
       _showErrorDialog('Connexion impossible', result['message'].toString());
     }
   }
 
-  void _showSuccessDialog({
-    required Map<String, dynamic> account,
-    required Map<String, dynamic> userData,
-  }) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radius24),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 68,
-                height: 68,
-                decoration: BoxDecoration(
-                  color: AppColors.brandLeafSoft,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.brandLeaf),
-                ),
-                child: const Icon(
-                  Icons.check_circle_rounded,
-                  color: AppColors.brandLeaf,
-                  size: 40,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.space16),
-              const Text('Connexion reussie', style: AppTextStyles.pageTitle),
-              const SizedBox(height: AppSpacing.space8),
-              Text(
-                (account['name'] ?? 'Bienvenue').toString(),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.brandMuted,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.space20),
-              SizedBox(
-                width: double.infinity,
-                child: _AuthPrimaryActionButton(
-                  label: 'Continuer',
-                  icon: Icons.arrow_forward_rounded,
-                  onPressed: () {
-                    Navigator.pop(context);
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => (account['role'] == 'restaurant' ||
-                                account['role'] == 'formateur')
-                            ? AppShell(userData: userData)
-                            : const AppShell(),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  Future<bool> _hasRestaurantProfile(String? uid) async {
+    if (uid == null || uid.isEmpty) return false;
+    try {
+      final profileDoc = await FirebaseFirestore.instance
+          .collection('profiles')
+          .doc(uid)
+          .get();
+      if (!profileDoc.exists) return false;
+      final data = profileDoc.data() ?? {};
+      return (data['business_name'] ?? '').toString().trim().isNotEmpty;
+    } catch (_) {
+      return false;
+    }
   }
 
   void _showErrorDialog(String title, String message) {
@@ -1136,28 +1101,6 @@ class _LoginScreenState extends State<LoginScreen>
                       child: const Text('Mot de passe oublie ?'),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.space8),
-                  _AuthInfoPanel(
-                    title: 'Connexion reelle',
-                    subtitle:
-                        'Utilisez votre compte DumuniFaso pour retrouver vos favoris, reservations et espaces metier.',
-                    child: const Row(
-                      children: [
-                        Icon(
-                          Icons.verified_user_outlined,
-                          color: AppColors.brandLeaf,
-                          size: 20,
-                        ),
-                        SizedBox(width: AppSpacing.space8),
-                        Expanded(
-                          child: Text(
-                            'Les comptes de demonstration ont ete retires pour garder un workflow 100% coherent avec vos donnees Firebase.',
-                            style: AppTextStyles.meta,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   const SizedBox(height: AppSpacing.space20),
                   _AuthPrimaryActionButton(
                     label: 'Entrer dans DumuniFaso',
@@ -1229,7 +1172,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       'label': 'Restaurant',
       'icon': Icons.storefront_rounded,
       'description': 'Publier vos plats et menus',
-      'color': AppColors.brandPrimaryDark,
+      'color': Color.fromARGB(255, 221, 166, 16),
     },
     {
       'value': 'formateur',
@@ -1318,7 +1261,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     } else {
       _showSnack(
         'Erreur: ${result['message']}',
-        AppColors.brandDanger,
+        const Color.fromARGB(255, 241, 172, 43),
       );
     }
   }
@@ -1533,9 +1476,9 @@ class _AuthScreenScaffold extends StatelessWidget {
                     begin: Alignment(math.cos(t * math.pi * 2) * 0.5, -1),
                     end: Alignment(math.sin(t * math.pi * 2) * 0.5, 1),
                     colors: const [
-                      AppColors.brandInk,
-                      AppColors.brandPrimaryDark,
-                      AppColors.brandPrimary,
+                      Color.fromARGB(255, 138, 119, 107),
+                      Color.fromARGB(255, 238, 165, 31),
+                      Color.fromARGB(255, 248, 166, 44),
                     ],
                   ),
                 ),
@@ -2057,7 +2000,7 @@ class _AuthTermsRow extends StatelessWidget {
                   TextSpan(
                     text: 'Conditions d utilisation',
                     style: TextStyle(
-                      color: AppColors.brandPrimaryDark,
+                      color: Color.fromARGB(255, 233, 160, 2),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -2065,7 +2008,7 @@ class _AuthTermsRow extends StatelessWidget {
                   TextSpan(
                     text: 'Politique de confidentialite',
                     style: TextStyle(
-                      color: AppColors.brandPrimaryDark,
+                      color: Color.fromARGB(255, 236, 164, 7),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -2180,7 +2123,7 @@ class _AuthBottomPrompt extends StatelessWidget {
             child: Text(
               action,
               style: const TextStyle(
-                color: AppColors.brandPrimaryDark,
+                color: Color.fromARGB(255, 230, 147, 24),
                 fontSize: 14,
                 fontWeight: FontWeight.w900,
               ),

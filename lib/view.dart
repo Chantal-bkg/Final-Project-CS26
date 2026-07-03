@@ -78,9 +78,9 @@ class _FasoFoodSplashScreenState extends State<FasoFoodSplashScreen>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color(0xFFE8431C), // Rouge-orange saturé en haut
-                Color(0xFFFF5722), // Orange-rouge
-                Color(0xFFFF6F3C), // Orange
+                Color(0xFFC6690D), // Orange foncé
+                Color(0xFFED7F10), // Orange principal
+                Color(0xFFFFA142), // Orange clair
                 Color(0xFFFFA000), // Orange doré
                 Color(0xFFFFB300), // Jaune-orange
                 Color(0xFFD4E157), // Jaune-vert
@@ -174,7 +174,7 @@ class _FasoFoodSplashScreenState extends State<FasoFoodSplashScreen>
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFFF6F3C),
+                            backgroundColor: const Color(0xFFED7F10),
                             foregroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
@@ -296,7 +296,7 @@ class FasoFoodPotPainter extends CustomPainter {
     canvas.drawCircle(Offset(centerX + 46, centerY + 3), 2.5, paint);
 
     // ========== PARTIE ORANGE DU POT ==========
-    paint.color = const Color(0xFFFF6F3C);
+    paint.color = const Color(0xFFED7F10);
 
     final orangePart = Path();
     orangePart.moveTo(centerX - 35, centerY - 12);
@@ -307,7 +307,7 @@ class FasoFoodPotPainter extends CustomPainter {
     canvas.drawPath(orangePart, paint);
 
     // Ombre partie orange
-    paint.color = const Color(0xFFE64A19);
+    paint.color = const Color(0xFFC6690D);
     final orangeShadow = Path();
     orangeShadow.moveTo(centerX - 33, centerY - 10);
     orangeShadow.lineTo(centerX - 31, centerY + 4);
@@ -351,7 +351,7 @@ class FasoFoodPotPainter extends CustomPainter {
 
     // ========== ÉTOILE JAUNE ==========
     paint.style = PaintingStyle.fill;
-    paint.color = const Color(0xFFFFEB3B);
+    paint.color = const Color.fromARGB(255, 233, 168, 28);
 
     _drawStar(
       canvas,

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -23,11 +24,12 @@ class _ReservationScreenState extends State<ReservationScreen> {
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _guestsController =
-      TextEditingController(text: '2');
+  final TextEditingController _quantityController =
+      TextEditingController(text: '1');
   final TextEditingController _specialRequestsController =
       TextEditingController();
 
+  Map<String, dynamic>? _selectedDish;
   DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
   String _selectedTime = '19:00';
   bool _isLoading = false;
@@ -48,7 +50,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
-    _guestsController.dispose();
+    _quantityController.dispose();
     _specialRequestsController.dispose();
     super.dispose();
   }
@@ -57,7 +59,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.brandCanvas,
-      appBar: AppBar(title: const Text('Reserver une table')),
+      appBar: AppBar(title: const Text('Réserver un plat')),
       body: Stack(
         children: [
           Form(
@@ -69,9 +71,11 @@ class _ReservationScreenState extends State<ReservationScreen> {
                 const SizedBox(height: AppSpacing.space20),
                 _buildStepCard(
                   step: '1',
-                  title: 'Choisissez le moment',
+                  title: 'Choisissez votre plat',
                   child: Column(
                     children: [
+                      _buildDishSelection(),
+                      const SizedBox(height: AppSpacing.space12),
                       Row(
                         children: [
                           Expanded(
@@ -102,10 +106,10 @@ class _ReservationScreenState extends State<ReservationScreen> {
                 const SizedBox(height: AppSpacing.space16),
                 _buildStepCard(
                   step: '2',
-                  title: 'Confirmez votre table',
+                  title: 'Confirmez votre réservation',
                   child: Column(
                     children: [
-                      _buildGuestsField(),
+                      _buildQuantityField(),
                       const SizedBox(height: 12),
                       _buildField(
                         label: 'Nom complet',
@@ -245,6 +249,133 @@ class _ReservationScreenState extends State<ReservationScreen> {
     );
   }
 
+  Widget _buildDishSelection() {
+    final restaurantId = widget.restaurant['id'].toString();
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('dishes')
+          .where('restaurantId', isEqualTo: restaurantId)
+          .where('available', isEqualTo: true)
+          .limit(6)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SizedBox(
+            height: 120,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        final docs = snapshot.data?.docs ?? const [];
+        if (docs.isEmpty) {
+          return const Text(
+            'Aucun plat disponible pour le moment. Consultez le menu du restaurant.',
+            style: AppTextStyles.body,
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (_selectedDish != null)
+              DumuniCard(
+                padding: const EdgeInsets.all(AppSpacing.space12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _selectedDish!['name']?.toString() ??
+                                'Plat sélectionné',
+                            style: AppTextStyles.cardTitle,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '${_selectedDish!['price'] ?? 0} FCFA',
+                            style: AppTextStyles.price,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.space12),
+                    Text(
+                      'Sélectionné',
+                      style: AppTextStyles.meta.copyWith(
+                        color: AppColors.brandPrimary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: AppSpacing.space12),
+            ...docs.map((doc) {
+              final dish = Map<String, dynamic>.from(
+                doc.data() as Map<String, dynamic>,
+              )..['id'] = doc.id;
+              final isSelected =
+                  _selectedDish != null && _selectedDish!['id'] == dish['id'];
+
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppRadius.radius16),
+                  onTap: () {
+                    setState(() => _selectedDish = dish);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.space12),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.brandPrimarySoft
+                          : AppColors.brandCanvas,
+                      borderRadius: BorderRadius.circular(AppRadius.radius16),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.brandPrimary
+                            : AppColors.brandLine,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                dish['name']?.toString() ?? 'Plat',
+                                style: AppTextStyles.cardTitle,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                dish['description']?.toString() ?? '',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.body,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.space12),
+                        Text(
+                          '${dish['price'] ?? 0} FCFA',
+                          style: AppTextStyles.price,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildStepCard({
     required String step,
     required String title,
@@ -279,19 +410,19 @@ class _ReservationScreenState extends State<ReservationScreen> {
     );
   }
 
-  Widget _buildGuestsField() {
+  Widget _buildQuantityField() {
     return TextFormField(
-      controller: _guestsController,
+      controller: _quantityController,
       keyboardType: TextInputType.number,
       decoration: const InputDecoration(
-        labelText: 'Nombre de personnes',
-        hintText: '2',
-        prefixIcon: Icon(Icons.people_alt_rounded),
+        labelText: 'Quantité',
+        hintText: '1',
+        prefixIcon: Icon(Icons.restaurant_menu_rounded),
       ),
       validator: (value) {
         if (value == null || value.isEmpty) return 'Champ requis';
-        final guests = int.tryParse(value);
-        if (guests == null || guests < 1 || guests > 20) {
+        final quantity = int.tryParse(value);
+        if (quantity == null || quantity < 1 || quantity > 20) {
           return 'Entrez un nombre entre 1 et 20';
         }
         return null;
@@ -318,13 +449,13 @@ class _ReservationScreenState extends State<ReservationScreen> {
   }
 
   Widget _buildSummaryCard() {
-    final guests = int.tryParse(_guestsController.text) ?? 2;
-    final dateLabel =
-        DateFormat('EEEE dd MMMM', 'fr_FR').format(_selectedDate);
+    final quantity = int.tryParse(_quantityController.text) ?? 1;
+    final dateLabel = DateFormat('EEEE dd MMMM', 'fr_FR').format(_selectedDate);
     final restaurantName = (widget.restaurant['name'] ??
             widget.restaurant['business_name'] ??
             'Restaurant')
         .toString();
+    final dishName = _selectedDish?['name']?.toString() ?? 'Plat sélectionné';
 
     return DumuniCard(
       padding: const EdgeInsets.all(AppSpacing.space16),
@@ -334,9 +465,10 @@ class _ReservationScreenState extends State<ReservationScreen> {
           const Text('Recapitulatif avant confirmation',
               style: AppTextStyles.cardTitle),
           const SizedBox(height: AppSpacing.space16),
+          _SummaryRow(label: 'Plat', value: dishName),
           _SummaryRow(label: 'Restaurant', value: restaurantName),
           _SummaryRow(label: 'Quand', value: '$dateLabel a $_selectedTime'),
-          _SummaryRow(label: 'Convives', value: '$guests personnes'),
+          _SummaryRow(label: 'Quantité', value: '$quantity article(s)'),
           _SummaryRow(
             label: 'Contact',
             value: _phoneController.text.isEmpty
@@ -376,7 +508,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Reservation en attente de validation par le restaurant.',
+                    'Réservation en attente de validation par le restaurant.',
                     style: AppTextStyles.meta.copyWith(fontSize: 11),
                   ),
                 ),
@@ -453,14 +585,12 @@ class _ReservationScreenState extends State<ReservationScreen> {
             },
             child: Container(
               decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.brandPrimary
-                    : AppColors.brandCanvas,
+                color:
+                    isSelected ? AppColors.brandPrimary : AppColors.brandCanvas,
                 borderRadius: BorderRadius.circular(AppRadius.radius12),
                 border: Border.all(
-                  color: isSelected
-                      ? AppColors.brandPrimary
-                      : AppColors.brandLine,
+                  color:
+                      isSelected ? AppColors.brandPrimary : AppColors.brandLine,
                 ),
               ),
               child: Center(
@@ -482,11 +612,20 @@ class _ReservationScreenState extends State<ReservationScreen> {
   Future<void> _submitReservation() async {
     if (!_formKey.currentState!.validate()) return;
 
+    if (_selectedDish == null) {
+      _showErrorDialog(
+        title: 'Plat requis',
+        message:
+            'Veuillez sélectionner un plat avant de confirmer votre réservation.',
+      );
+      return;
+    }
+
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       _showErrorDialog(
         title: 'Connexion requise',
-        message: 'Veuillez vous connecter pour finaliser la reservation.',
+        message: 'Veuillez vous connecter pour finaliser la réservation.',
       );
       return;
     }
@@ -502,9 +641,12 @@ class _ReservationScreenState extends State<ReservationScreen> {
             .toString(),
         date: _selectedDate,
         time: _selectedTime,
-        guests: int.parse(_guestsController.text),
+        guests: int.parse(_quantityController.text),
         contactPhone: _phoneController.text.trim(),
         specialRequests: _specialRequestsController.text.trim(),
+        selectedDishes: [
+          _selectedDish!['name']?.toString() ?? 'Plat reservé',
+        ],
       );
 
       if (!mounted) return;
@@ -515,8 +657,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
       } else {
         _showErrorDialog(
           title: 'Reservation impossible',
-          message: result['message']?.toString() ??
-              'Une erreur est survenue.',
+          message: result['message']?.toString() ?? 'Une erreur est survenue.',
         );
       }
     } catch (e) {
@@ -547,7 +688,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
                 size: 28,
               ),
               SizedBox(width: 10),
-              Expanded(child: Text('Reservation enregistree')),
+              Expanded(child: Text('Réservation enregistrée')),
             ],
           ),
           content: Column(
@@ -555,7 +696,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Votre demande a bien ete transmise. Vous retrouverez son statut dans Mes reservations.',
+                'Votre réservation a bien été transmise. Vous retrouverez son statut dans Mes reservations.',
                 style: AppTextStyles.body,
               ),
               const SizedBox(height: 14),
